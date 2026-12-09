@@ -1,46 +1,64 @@
-import dotenv from "dotenv";
-dotenv.config();
 
-import app from "./app.js";
-import connectDB from "./config/db.js";
+import dotenv from "dotenv"
+dotenv.config()
+
+import app from "./app.js"
+import connectDB from "./config/db.js"
 
 import { createServer } from "node:http"
-import { Server } from "socket.io"  
+import { Server } from "socket.io"
 
-import socketAuth from "./middleware/socketAuth.js";
+import socketAuth from "./middleware/socketAuth.js"
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5000
 
 // Create HTTP server
-const server = createServer(app);
+const server = createServer(app)
 
-//Attach Socket.io to the HTTP server
+// Socket.IO CORS configuration
 const io = new Server(server, {
     cors: {
-        origin: process.env.CLIENT_URL,
-        credentials : true
+        origin: [
+            "http://localhost:5173",
+            "http://localhost:5174",
+            "https://client-13ub-five.vercel.app"
+        ],
+        credentials: true,
+        methods: ["GET", "POST"]
     }
-});
-
-io.use(socketAuth)
-
-//When frontend connects
-io.on("connection", (socket) => {
-    console.log("User connected:", socket.id);
-
-    //When frontend disconnects
-    socket.on("disconnect", () => {
-        console.log("User disconnected:", socket.id);
-    });
 })
 
-//Start Backend
-async function startServer() {
-    await connectDB();
+// Socket authentication
+io.use(socketAuth)
 
-    server.listen(PORT,"0.0.0.0", () => {
-        console.log(`Server is running on port ${PORT}`);
-    });
+// Socket connection
+io.on("connection", (socket) => {
+
+    console.log("User connected:", socket.id)
+
+    socket.on("disconnect", () => {
+        console.log("User disconnected:", socket.id)
+    })
+
+})
+
+// Start backend
+async function startServer() {
+
+    try {
+
+        await connectDB()
+
+        server.listen(PORT, "0.0.0.0", () => {
+            console.log(`Server is running on port ${PORT}`)
+        })
+
+    } catch (error) {
+
+        console.error("Backend startup failed:", error)
+
+        process.exit(1)
+    }
 }
 
-startServer();
+startServer()
