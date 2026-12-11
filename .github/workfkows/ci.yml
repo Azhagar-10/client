@@ -3,10 +3,10 @@ name : PulseWorks AI CI
 on:
   push:
      branches: 
-         -main
+         - main
   pull_request:
     branches:
-         -main
+         - main
   
 jobs:
   # 1. Frontend build
